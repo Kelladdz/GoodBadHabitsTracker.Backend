@@ -1,29 +1,29 @@
-# GoodBadHabitTracker
-![.NET](https://img.shields.io/badge/.NET-8-blue)  ![React](https://img.shields.io/badge/React-v17-blue)  ![SQL Server](https://img.shields.io/badge/SQL%20Server-2019-blue)  ![JWT](https://img.shields.io/badge/JWT-Authentication-blue)  ![FluentValidation](https://img.shields.io/badge/FluentValidation-10.0-blue)  ![Unit Tests](https://img.shields.io/badge/Unit%20Tests-130%2B-green)
+# Good Bad Habits Tracker · API
 
-## Overview
-This project is a **monolithic SaaS application** developed for **habit tracking**. Built with **C#**, using the **ASP.NET Core Framework** (.NET 8) and **React** for the frontend, the application allows users to add, manage, and monitor both positive and negative habits.
+An ASP.NET Core 8 API for tracking habits people want to build or break. Users can organize habits into groups, record daily results and add comments. The [React client](https://github.com/Kelladdz/GoodBadHabitsTracker.Frontend) provides the calendar, timer and stopwatch.
 
-### Features:
-- **Custom calendar**, **stopwatch**, and **timer** functionalities.
-- Ability to **add comments** for habits.
-- **User authentication** and **authorization** implemented using **JWT** and **OAuth 2.0** via **Auth0**. The OAuth 2.0 authorization employs **PKCE** to prevent data exposure, enhancing security.
-  
-### Security Enhancements:
-- Additional security layers following **OWASP** guidelines, including an **encoded user context** passed securely in cookies.
+## Follow a daily update
 
-### Design Patterns:
-- **CQRS** (Command Query Responsibility Segregation) and **Result Pattern** were used for clean architecture and maintainable code.
+1. The [controller](GoodBadHabitsTracker.WebApi/Controllers/DayResultsController.cs) receives `PUT /api/habits/{habitId}/day-results/{id}` and passes a command to MediatR.
+2. The [command handler](GoodBadHabitsTracker.Application/Commands/DayResults/Update/UpdateDayResultCommandHandler.cs) checks the user, habit and daily result before applying the update.
+3. The [handler tests](GoodBadHabitsTracker.Application.Tests/Commands/DayResults/Update/UpdateDayResultCommandHandlerTests.cs) show how the API distinguishes a missing user from a missing habit or daily result.
 
-### Tech Stack:
-- **Backend**: C#, ASP.NET Core, JWT, OAuth 2.0, Entity Framework
-- **Frontend**: React
-- **Database**: SQL Server
-- **Validation**: FluentValidation
-- **Testing**: XUnit, FluentAssertions, Moq
+## Architecture
 
-### Additional Information:
-- Over **130 unit tests** written using **XUnit**, **FluentAssertions**, and **Moq** to ensure code quality and reliability.
+The application separates commands from queries (CQRS) and uses result objects for expected outcomes. The [Core](GoodBadHabitsTracker.Core/) project holds the domain model. [Infrastructure](GoodBadHabitsTracker.Infrastructure/) integrates Entity Framework Core with SQL Server. The [API host](GoodBadHabitsTracker.WebApi/Program.cs) configures authentication, middleware and dependency injection.
 
-## License:
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+## Build and test
+
+Run these commands from the repository root with the .NET 8 SDK.
+
+```sh
+dotnet build GoodBadHabitsTracker.WebApi
+dotnet test GoodBadHabitsTracker.Application.Tests
+dotnet test GoodBadHabitsTracker.Core.Tests
+```
+
+The test projects use xUnit, FluentAssertions and Moq. To run the API locally, configure SQL Server and the authentication settings for your development environment before starting the host with `dotnet run --project GoodBadHabitsTracker.WebApi`. Keep credentials outside version control.
+
+## License
+
+MIT
